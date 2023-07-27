@@ -6,7 +6,10 @@ It exists as a Wiki to make editing it open to all and with low overhead.
 
 ## Tips for robustness
 
- - When writing a test for logical constants like `TRUE` or `FALSE`, if you want the condition to match the shorthands `T` and `F`, note that the former is a `NUM_CONST` while the latter is a `SYMBOL` (c.f. `getParseData(parse(text = "TRUE; T"))`)
+ - When writing a test for logical constants like `TRUE` or `FALSE`, if you want the condition to match the shorthands `T` and `F`, note that the former is a `NUM_CONST` while the latter is a `SYMBOL` (c.f. `getParseData(parse(text = "TRUE; T"))`).
+ - Keep pipes (`%>%`, `|>`) in mind when writing lints based on positional logic (e.g. if it's a lint for the 2nd argument to meet some condition, that will usually become the 1st argument inside a pipe chain).
+ - The magrittr pipe `%>%` and the "native pipe" `|>` show up differently on the parse tree: `SPECIAL` and `PIPE`, respectively.
+ - Often, it's better to anchor on `EQ_SUB` instead of `SYMBOL_SUB` when writing conditions around named arguments. The latter need not be present in all cases, e.g. in `foo("a" = 1)`, which is valid R code, the parse tree will have a `STR_CONST` for `"a"`, not a `SYMBOL_SUB`.
 
 ## Tips for performance
 
