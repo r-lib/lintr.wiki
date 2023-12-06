@@ -10,6 +10,7 @@ It exists as a Wiki to make editing it open to all and with low overhead.
  - Keep pipes (`%>%`, `|>`) in mind when writing lints based on positional logic (e.g. if it's a lint for the 2nd argument to meet some condition, that will usually become the 1st argument inside a pipe chain).
  - The magrittr pipe `%>%` and the "native pipe" `|>` show up differently on the parse tree: `SPECIAL` and `PIPE`, respectively. Note that all infix operators (e.g. `%%`, `%in%`, `%*%`) show up as `SPECIAL`, so you'll need to test the `text()` as well for magrittr pipes.
  - Often, it's better to anchor on `EQ_SUB` instead of `SYMBOL_SUB` when writing conditions around named arguments. The latter need not be present in all cases, e.g. in `foo("a" = 1)`, which is valid R code, the parse tree will have a `STR_CONST` for `"a"`, not a `SYMBOL_SUB`.
+ - Be wary of `*` searches like `preceding-sibling::*[1]`. Are you sure _everything_ counts? One common mistake is to include `<COMMENT>` nodes here, so the XPath lands on a comment instead of the intended expression. Exclude such comments like `preceding-sibling::*[not(self::COMMENT)][1]`.
 
 ## Tips for performance
 
