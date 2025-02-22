@@ -10,9 +10,29 @@ It exists as a Wiki to make editing it open to all and with low overhead.
  - Keep pipes (`%>%`, `|>`) in mind when writing lints based on positional logic (e.g. if it's a lint for the 2nd argument to meet some condition, that will usually become the 1st argument inside a pipe chain).
  - The magrittr pipe `%>%` and the "native pipe" `|>` show up differently on the parse tree: `SPECIAL` and `PIPE`, respectively. Note that all infix operators (e.g. `%%`, `%in%`, `%*%`) show up as `SPECIAL`, so you'll need to test the `text()` as well for magrittr pipes.
  - Often, it's better to anchor on `EQ_SUB` instead of `SYMBOL_SUB` when writing conditions around named arguments. The latter need not be present in all cases, e.g. in `foo("a" = 1)`, which is valid R code, the parse tree will have a `STR_CONST` for `"a"`, not a `SYMBOL_SUB`.
- - Be wary of `*` searches like `preceding-sibling::*[1]`. Are you sure _everything_ counts? One common mistake is to include `<COMMENT>` nodes here, so the XPath lands on a comment instead of the intended expression. Exclude such comments like `preceding-sibling::*[not(self::COMMENT)][1]`.
+ - Be wary of `*` searches like `preceding-sibling::*[1]`. Are you sure _everything_ counts? One common mistake is to include `<COMMENT>` nodes here, so the XPath lands on a comment instead of the intended expression. Exclude such comments like `preceding-sibling::*[not(self::COMMENT)][1]`. Be careful! The parser allows comments to show up basically anywhere!
  - Also be wary of `expr` searches like `preceding-sibling::expr[1]`. Are `=` assignment expressions excluded intentionally? Note that depending on the R version, the expression `a = 1` will not show up like `<expr><expr><SYMBOL>a</SYMBOL></expr><EQ_ASSIGN>=</EQ_ASSIGN><expr><NUM_CONST>1</NUM_CONST></expr></expr>` (if we swap `EQ_ASSIGN` to `LEFT_ASSIGN`, that's how `a <- 1` would appear). The outermost `<expr>` may be `<equal_assign>` or `<expr_or_assign_or_help>` instead. `preceding-sibling::expr[1]` will thus skip such an assignment, which is often a mistake.
- - `for` loops are a bit of a trap: they appear quite differently on the AST than do similar constructs like `while()` and `if()`; see https://github.com/r-lib/lintr/issues/2564#issuecomment-2675831586.
+ - `for` loops are a bit of a trap: they appear quite differently on the AST than do similar constructs like `while()` and `if()`; see https://github.com/r-lib/lintr/issues/2564#issuecomment-2675831586. Specifically, the AST for a simple `for (x in 1:10) 1` looks like:
+
+    ```xml
+    <expr>
+      <FOR>for</FOR>
+      <forcond>
+        <OP-LEFT-PAREN>(</OP-LEFT-PAREN>
+        <SYMBOL>a</SYMBOL>
+        <IN>in</IN>
+        <expr>
+          <expr><NUM_CONST>1</NUM_CONST></expr>
+          <OP-COLON>:</OP-COLON>
+          <expr><NUM_CONST>10</NUM_CONST></expr>
+        </expr>
+        <OP-RIGHT-PAREN>)</OP-RIGHT-PAREN>
+      </forcond>
+      <expr>
+        <NUM_CONST>1</NUM_CONST>
+      </expr>
+    </expr>
+    ```
 
 ## Tips for performance
 
