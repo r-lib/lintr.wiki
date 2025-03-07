@@ -33,7 +33,7 @@ It exists as a Wiki to make editing it open to all and with low overhead.
       </expr>
     </expr>
     ```
-
+ - S4 slots extractions are a lot like dollar extractions in the parse tree (`x$y` vs. `x@y`), except that the RHS of `@` is always a `SLOT` node, whereas the RHS of `$` is a `SYMBOL` or `SYMBOL_FUNCTION_CALL`. That also means we need to take care to distinguish a name from a call on the RHS of `@` (`x@y` vs. `x@y()`) based on whether there is `(`, whereas for `$` we can just rely on the node name.
 ## Tips for performance
 
  - Avoid `//*` XPaths like the plague! At least in the current {xml2}, it is almost always slower than alternatives. A good example is https://github.com/r-lib/lintr/pull/2025, which shows a 3x speed-up from avoiding `//*` even though the replacement is a long, inefficient-seeming chain of `//A[expr] | //B[expr]`-style repetitive expressions.
