@@ -8,9 +8,9 @@ Ultimately, we'd like {lintr} to build in enough flexibility to allow matching t
 
 ## [air](https://posit-dev.github.io/air/)
 
-### Indentation of Multi-line Formulas [#2996](https://github.com/r-lib/lintr/issues/2996)
+### Indentation: Formulas [#2996](https://github.com/r-lib/lintr/issues/2996)
 
-air (>=0.8.0) handles formula (`~`) like comparison operators rather than like assignment operators.
+air (>=0.8.0) handles formulas (`~`) like comparison operations rather than like assignment operations with respect to indentation of arithmetic expressions.
 
 <table><tr>
 <th>lintr</th><th>air</th></tr>
@@ -20,10 +20,9 @@ y ~
     var_2 +
     var_3
 </pre></td><td><pre lang = "r">
-y ~
-  var_1 +
-  var_2 +
-  var_3
+dt[,
+  a
+]
 </pre></td></tr>
 </table>
 
@@ -52,5 +51,40 @@ y <
     var_3
 ```
 </details>
+
+### Indentation: Non-function Parens Combined with Infix Operators [#2875](https://github.com/r-lib/lintr/issues/2875) [#2960](https://github.com/r-lib/lintr/issues/2960)
+
+
+
+When a multi-line expression with line breaks at infix operators is surrounded by parens,
+air puts the open paren on the same line text as the start of the expression and
+indents the second line one level (two spaces). lintr does not accept this. If the expression starts
+on the same line as the open paren, is expected to be indented three spaces.
+
+<table><tr>
+<th>lintr</th><th>air</th></tr>
+<tr><td valign="top"><pre lang = "r">
+(a +
+  b +
+  c)
+</pre></td><td valign="top">
+<pre lang = "r">
+(a +
+   b +
+   c)
+</pre>
+or
+<pre lang = "r">
+(
+  a +
+    b +
+    c
+)
+</pre>
+</td></tr>
+</table>
+
+This applies not just to arithmetic operator, but to comparison, assignment, etc. that are surrounded by a parens.
+
 
 ## [{styler}](https://styler.r-lib.org/)
